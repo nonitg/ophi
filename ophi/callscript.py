@@ -71,8 +71,9 @@ def facts(row: LookBackRow, clinic: str) -> str:
 def gemini_drafter(prompt: str) -> str:
     from google.genai import types
 
-    from ophi.letters import _gemini_client
+    from ophi.letters import _gemini_client, require_external_ai
 
+    require_external_ai()
     config = types.GenerateContentConfig(system_instruction=SYSTEM, temperature=0.4)
     try:
         res = _gemini_client().models.generate_content(model=MODEL, contents=[prompt], config=config)

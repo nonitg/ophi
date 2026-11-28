@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { InfoPanel } from "@/components/info-panel";
+import { PrivacyBadges } from "@/components/privacy-badges";
 import { JsonLd } from "@/components/json-ld";
 import { Icon } from "@/components/icons";
 import { CopyEmail } from "@/components/copy-email";
@@ -129,13 +130,14 @@ export default function Page() {
       </main>
 
       <footer className={`${frame} text-muted`}>
+        <PrivacyBadges />
         {/* Decorative: the wordmark spans the footer edge to edge; its size tracks the footer's width. */}
         <div className="@container pointer-events-none leading-[1.05] font-semibold text-ink" aria-hidden="true"><span className="-ml-[.05em] block text-[length:52cqw] tracking-[-.085em]" translate="no">ophi<span className="text-orange">.</span></span></div>
         <div className="flex min-h-[80px] flex-wrap items-center justify-between gap-4 py-5 text-[14px]">
           <span className="flex items-center gap-1.5">© {new Date().getFullYear()} Ophi<span aria-hidden="true">·</span><Icon name="leaf" className="size-4 flex-none" />{copy.madeIn}</span>
           <div className="flex flex-wrap items-center gap-2.5">
             <InfoPanel />
-            <Link className="inline-flex min-h-10 items-center rounded-full px-4 text-ink hover:bg-ink/5" href="/privacy">Privacy and compliance</Link>
+            <Link className="inline-flex min-h-10 items-center rounded-full px-4 text-ink hover:bg-ink/5" href="/privacy">Privacy policy</Link>
             <a className="inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-ink hover:bg-ink/5" href="#top">Back to the top<Icon name="up" className="size-4" /></a>
           </div>
         </div>

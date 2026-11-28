@@ -27,11 +27,11 @@ export function InfoPanel({ note }: { note?: string }) {
           {/* Close sits on the heading's first line, so the title starts the panel. On phones it floats, so only that line yields to it. */}
           <button type="button" className="absolute top-[42px] right-[30px] grid size-10 place-items-center rounded-full border border-[#b6c3a8] bg-transparent transition-[background] duration-200 hover:bg-sage phone:static phone:float-right phone:-mt-1 phone:-mr-1.5 phone:ml-2 xray:border-pill-line" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" className="size-[17px]" /></button>
           <h2 id={titleId} className={title}>Your email<br /><em>and your privacy</em></h2>
-          <p className={text}>Joining the mailing list means occasional emails about Ophi’s launch and progress.</p>
-          <p className={text}>We store your email with Resend, our email provider. Sharing your clinic software is optional; it helps us decide what to build.</p>
+          <p className={text}>You can choose to receive occasional emails about Ophi’s launch and progress.</p>
+          <p className={text}>We use Resend, a US-based email provider, to handle requests and store mailing list contacts. Sharing your clinic software is optional; it helps us decide what to build.</p>
           {note && <p className={text}>{note}</p>}
-          <p className={text}>We never sell your email or share it with anyone else.</p>
-          <p className={text}>We count page visits with Vercel Analytics, which uses no cookies and doesn’t identify you.</p>
+          <p className={text}>We do not sell your email. To unsubscribe or request access, correction or deletion, email hello@ophi.app.</p>
+          <p className={text}>Website analytics are currently disabled.</p>
         </article>
       </dialog>
     </>

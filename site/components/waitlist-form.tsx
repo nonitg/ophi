@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { track } from "@vercel/analytics";
 import { subscribe, type SubscribeState } from "@/app/actions";
 import { copy } from "@/lib/copy";
 import { Icon } from "@/components/icons";
@@ -24,7 +23,7 @@ export function WaitlistForm({ action: save = subscribe, children }: { action?: 
   // Each submit result moves focus to where the reader must look next.
   useEffect(() => {
     if (state.status === "error") emailInput.current?.focus();
-    if (state.status === "ok") { success.current?.focus({ preventScroll: true }); track("waitlist_join"); }
+    if (state.status === "ok") success.current?.focus({ preventScroll: true });
   }, [state]);
   // The band eases to its new height instead of jolting the page below it.
   useLayoutEffect(() => {
@@ -62,7 +61,11 @@ export function WaitlistForm({ action: save = subscribe, children }: { action?: 
         <PmsSelect />
         {/* The honeypot name deliberately avoids browser autofill vocabularies. */}
         <div className="sr-only" aria-hidden="true"><label htmlFor="hp_ref">Reference</label><input id="hp_ref" name="hp_ref" type="text" tabIndex={-1} autoComplete="off" /></div>
-        <p id="consent" className="mt-3 max-w-[420px] text-[14px] leading-[1.55] text-label xray:text-muted phone:text-pretty">{copy.form.consent}</p>
+        <label className="mt-3 flex max-w-[420px] items-start gap-2 text-[14px] leading-[1.55] text-label xray:text-muted">
+          <input type="checkbox" name="marketing" value="yes" className="mt-1" />
+          <span>I’d like occasional emails about Ophi’s launch and progress.</span>
+        </label>
+        <p id="consent" className="mt-2 max-w-[420px] text-[14px] leading-[1.55] text-label xray:text-muted phone:text-pretty">Your request goes to Ophi using Resend, a US-based provider. Do not include patient or health information. To unsubscribe or request access, correction or deletion, email <a className="underline" href="mailto:hello@ophi.app">hello@ophi.app</a>. <a className="underline" href="/privacy">Privacy policy</a>.</p>
       </form>
       {done && (
         <div ref={success} tabIndex={-1} role="status" className="waitlist-success focus:outline-none">

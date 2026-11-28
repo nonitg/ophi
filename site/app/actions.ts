@@ -1,10 +1,11 @@
 "use server";
 
 import { createHash } from "node:crypto";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { Resend } from "resend";
 import { confirmationEmail } from "@/lib/confirmation-email";
+import { copy } from "@/lib/copy";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { parseSubscription } from "@/lib/subscribe";
 
 export type SubscribeState =
@@ -12,24 +13,7 @@ export type SubscribeState =
   | { status: "ok" }
   | { status: "error"; message: string; field?: "email" };
 
-// Per-instance sliding window. Enough to blunt a script; not a substitute for a WAF.
-const WINDOW_MS = 60_000;
-const LIMIT = 5;
-const hits = new Map<string, number[]>();
 const SAVE_FAILED: SubscribeState = { status: "error", message: "We couldn't save that just now. Try again in a moment." };
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > LIMIT;
-}
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-}
 
 export async function subscribe(_prev: SubscribeState, form: FormData): Promise<SubscribeState> {
   const parsed = parseSubscription(form);
@@ -44,22 +28,32 @@ export async function subscribe(_prev: SubscribeState, form: FormData): Promise<
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
-      console.log("[subscribe] no RESEND_API_KEY; would save and send the welcome note to", parsed.email, parsed.pms ?? "");
       return { status: "ok" };
     }
     return { status: "error", message: "Signups are not open yet. Try again later." };
   }
 
   const resend = new Resend(apiKey);
+  const marketing = form.get("marketing") === "yes";
+  const { error: noteError } = await resend.emails.send({
+    from: "Ophi website <site@updates.ophi.app>",
+    to: copy.contactEmail,
+    replyTo: parsed.email,
+    subject: "Website access request",
+    text: [
+      `Email: ${parsed.email}`,
+      ...(parsed.pms ? [`Clinic software: ${parsed.pms}`] : []),
+      `Marketing opt-in: ${marketing ? "yes" : "no"}`,
+      ...(marketing ? [`Consent: I’d like occasional emails about Ophi’s launch and progress. (website-marketing-v1)`, `Recorded: ${new Date().toISOString()}`] : []),
+    ].join("\n"),
+  });
+  if (noteError) return SAVE_FAILED;
+  if (!marketing) return { status: "ok" };
+
   const lookup = await resend.contacts.get({ email: parsed.email });
-  // Submitting the form again is a fresh opt-in, so someone who unsubscribed is back on the list (owner's decision).
+  // A form submission cannot verify ownership of an unsubscribed address.
   if (lookup.data?.unsubscribed) {
-    const { error } = await resend.contacts.update({ email: parsed.email, unsubscribed: false });
-    if (error) {
-      console.error("[subscribe] resend rejoin error", error);
-      return SAVE_FAILED;
-    }
-    return welcome(resend, parsed.email);
+    return { status: "ok" };
   }
 
   const contact = { email: parsed.email, unsubscribed: false };
@@ -69,13 +63,13 @@ export async function subscribe(_prev: SubscribeState, form: FormData): Promise<
   });
   // The software answer is a nice-to-have; never lose the signup over it (e.g. property not yet defined in Resend).
   if (error && parsed.pms && !/already|exist/i.test(error.message)) {
-    console.error("[subscribe] resend rejected pms property, retrying without it", error);
+    console.error("[subscribe] resend rejected pms property, retrying without it");
     ({ error } = await resend.contacts.create(contact));
   }
 
   // An address already on the list is a success from the reader's side.
   if (error && !/already|exist/i.test(error.message)) {
-    console.error("[subscribe] resend error", error);
+    console.error("[subscribe] resend error");
     return SAVE_FAILED;
   }
   // Re-entering a listed address, anyone's, must not make Ophi email it again.
@@ -92,7 +86,7 @@ function welcome(resend: Resend, email: string): SubscribeState {
   const idempotencyKey = `welcome/${createHash("sha256").update(`${email}:${minute}`).digest("hex")}`;
   after(async () => {
     const { error } = await resend.emails.send(confirmationEmail(email), { idempotencyKey });
-    if (error) console.error("[subscribe] welcome note failed", error);
+    if (error) console.error("[subscribe] welcome note failed");
   });
   return { status: "ok" };
 }

@@ -42,7 +42,7 @@ from ophi.sources import abeldent
 from ophi.sources.pms_lookback import PmsLookBack
 from ophi.sources.pms_repository import AbelDentPmsRepository
 from ophi.verify.verifier import verify_packet
-from ophi.web import abeldent_api, present
+from ophi.web import abeldent_api, auth, present
 from ophi.web.present import ACTORS, DEFAULT_ACTOR, READY_VERDICTS, Actor
 
 HERE = Path(__file__).resolve().parent
@@ -154,7 +154,14 @@ def _actors(request: Request, case_id: str | None = None) -> dict[str, Actor]:
     return present.actors(app.state.provider)
 
 
+def _user(request: Request) -> Actor | None:
+    """The signed-in person, when this deployment has accounts. Without accounts (the demo) there is a picker."""
+    return getattr(request.state, "user", None)
+
+
 def _actor(request: Request, case_id: str | None = None) -> Actor:
+    if user := _user(request):
+        return user
     a = _actors(request, case_id)
     return a.get(request.cookies.get("actor", ""), a[DEFAULT_ACTOR])
 
@@ -166,7 +173,8 @@ def _render(request: Request, name: str, status: int = 200, **ctx) -> HTMLRespon
     base = _base(request)
     ctx.setdefault("pack", ctx["view"].pack if "view" in ctx else svc.pack)  # a case's pages cite its own pack
     acts = _actors_for(ctx["view"].case) if "view" in ctx else _actors(request)
-    ctx.update(actor=acts.get(request.cookies.get("actor", ""), acts[DEFAULT_ACTOR]), ACTORS=acts, request=request, today=svc.today(),
+    ctx.update(actor=_user(request) or acts.get(request.cookies.get("actor", ""), acts[DEFAULT_ACTOR]), ACTORS=acts,
+               signed_in=_user(request) is not None, request=request, today=svc.today(),
                done=DONE_MESSAGES.get(request.query_params.get("done", "")),
                BASE=base, HOME=_home(request), here=request.url.path.removeprefix(base) or "/")
     return templates.TemplateResponse(request, name, ctx, status_code=status)
@@ -286,6 +294,8 @@ def worklist(request: Request):
 
 @router.get("/cases/{case_id}", response_class=HTMLResponse)
 def case_page(request: Request, case_id: str):
+    if user := _user(request):  # health information was viewed: keep who and when
+        _svc(request).audit(case_id, user.name, "view_case", "")
     return _case_page(request, case_id)
 
 
@@ -451,7 +461,7 @@ async def read_letter(request: Request, case_id: str, letter: UploadFile = File(
         reading = await asyncio.to_thread(letters.read_letter, data, letter.content_type or "")
     except letters.LetterError as e:
         return _case_page(request, case_id, letter_error=str(e))
-    _svc(request).audit(case_id, _actor(request).name, "read_letter", f"{letter.filename}: {reading.outcome}")
+    _svc(request).audit(case_id, _actor(request).name, "read_letter", reading.outcome)
     return _case_page(request, case_id, letter=reading)
 
 
@@ -798,7 +808,7 @@ async def rules_use(request: Request):
 
     if (denied := _read_only(request)) is not None:
         return denied
-    if request.cookies.get("actor") not in ACTORS:
+    if _user(request) is None and request.cookies.get("actor") not in ACTORS:
         return _error(request, 403, "Who is this?", "Choose who you are under View as, then review the update again.")
     if (denied := _dentist_only(request, "The treating dentist puts CDCP rule updates into use.")) is not None:
         return denied
@@ -892,7 +902,8 @@ def create_app(svc: CaseService | None = None, packets_dir: Path | None = None, 
         live_ml = (own and not base
                    and os.environ.get("OPHI_LIVE_ML", "1").strip().lower() not in ("0", "false", "off", "no"))
     live = LiveScorer(svc.pack_for) if live_ml else None
-    past = past_store.Cached(store.connect)  # lazy: no database is touched until a page reads past requests
+    clinic = os.environ.get("OPHI_CLINIC_ID", "").strip() or None
+    past = past_store.Cached(store.connect, clinic_id=clinic)  # lazy: no database is touched until a page reads past requests
     if own and svc.record_outcome is None:  # a test's own service stays off the outcomes database
         svc.record_outcome = from_live.sink(svc)
     if live:
@@ -913,7 +924,7 @@ def create_app(svc: CaseService | None = None, packets_dir: Path | None = None, 
     app.state.rules_env = rules_env or auto.PackEnv()
     app.state.past = past
     # One clinic's deployment sees only its own past requests one by one; unset (the demo) shows every clinic's.
-    app.state.clinic = os.environ.get("OPHI_CLINIC_ID", "").strip() or None
+    app.state.clinic = clinic
     if app.state.clinic is None:
         log.warning("OPHI_CLINIC_ID is not set: past requests from every clinic are readable one at a time")
     app.state.provider = None  # the PMS's name for the treating dentist, read on the first page
@@ -923,11 +934,18 @@ def create_app(svc: CaseService | None = None, packets_dir: Path | None = None, 
     app.state.svc = svc
     app.state.packets_dir = packets_dir or (app.state.svc.store.root / "packets")
     app.state.base_path = base
+    users_file = os.environ.get("OPHI_USERS_FILE", "").strip()
+    if users_file:
+        if not clinic:
+            raise RuntimeError("Set OPHI_CLINIC_ID: a deployment with accounts serves exactly one clinic")
+        auth.require_sign_in(app, auth.load_users(Path(users_file)))
+    elif own and (clinic or isinstance(svc.repository, AbelDentPmsRepository)):
+        raise RuntimeError("Set OPHI_USERS_FILE: real clinic data must not be served without sign-in")
     app.mount(f"{base}/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(router, prefix=base)
     if base:  # the proxy strips trailing slashes, so the worklist must answer at the bare prefix too
         app.add_api_route(base, worklist, response_class=HTMLResponse, include_in_schema=False)
-    else:  # live-PMS API is lab-only: a base path means the public demo, which must not expose patient search
+    elif os.environ.get("OPHI_ENABLE_LAB_PMS_API", "").lower() in ("1", "true", "yes", "on"):
         app.include_router(abeldent_api.router)
     return app
 

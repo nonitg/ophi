@@ -146,7 +146,7 @@ export const copy = {
     { q: "Who is Ophi for?", a: "Dental clinics that want their front desk work done, from the phones to insurance and payments, without adding to their team’s day." },
     { q: "What does Ophi handle?", a: "The front desk’s routine work: bookings, reschedules, reminders and recalls; questions answered from each patient’s chart; follow-ups after treatment; new-patient enquiries; and insurance estimates, preauthorizations and claims. Patients reach it by phone, text or their own page." },
     { q: "Does it work with my clinic software?", a: "Yes. Ophi works inside the PMS your clinic already uses, reading and writing your schedule, charts and insurance directly. Tell us your software when you sign up." },
-    { q: "Where does patient data live?", a: "In Canada. Ophi is built for Canadian health privacy law, such as PHIPA in Ontario. It checks who it’s talking to before sharing anything, and writes to your records only what your rules allow." },
+    { q: "Where is patient data handled?", a: "Patient records are stored in Canada, in the clinic's practice management system. Call information is processed outside Canada, but is not stored there." },
     { q: "Can it handle insurance?", a: "Yes. Ophi prepares estimates and preauthorizations, follows up with insurers, files claims and answers patients’ questions about what their plan pays. It never tells a patient something is covered until the insurer has said so." },
     { q: "Will Ophi give clinical advice?", a: "No. When a patient asks about pain or a symptom, Ophi answers only from their chart and your dentists’ own notes, offers a visit, and brings anything urgent straight to your team." },
     { q: "When can I try it?", a: "We’re bringing on a small group of pilot clinics now. Leave your email and we’ll write when there’s room for yours." },
@@ -167,9 +167,9 @@ export const copy = {
     submit: "Get early access",
     submitting: "Sending…",
     consent: "By asking for access, you agree to occasional updates from Ophi. Unsubscribe anytime.",
-    success: "You’re on the list.",
+    success: "Request received.",
     // True for first and repeat signups alike, so the page never reveals who is already on the list.
-    successDetail: "We’ll write to you at",
+    successDetail: "You gave us",
   },
   // Clinic workflow survey, offered after signup and in the welcome note.
   survey: {

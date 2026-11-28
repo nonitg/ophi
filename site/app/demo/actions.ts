@@ -14,13 +14,12 @@ export async function leaveDetails(prev: SubscribeState, form: FormData): Promis
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.log("[film page] no RESEND_API_KEY; would tell the team about", lead.email);
     return state;
   }
   // After the response, like the welcome note: a slow or failed send never costs the signup.
   after(async () => {
     const { error } = await new Resend(apiKey).emails.send(leadNote(lead));
-    if (error) console.error("[film page] note to the team failed", error);
+    if (error) console.error("[film page] note to the team failed");
   });
   return state;
 }

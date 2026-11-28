@@ -7,6 +7,7 @@ was trained to predict a reason from the chart, not to read letters.
 
 from __future__ import annotations
 
+import os
 import time
 from collections.abc import Callable
 from datetime import date
@@ -40,6 +41,7 @@ NO_KEY = "Ophi can't reach Gemini: set GEMINI_API_KEY for the server."
 UNREADABLE = "Gemini couldn't read the letter. Record the decision by hand."
 # The free tier's 20 reads a day, spent. Waiting inside the request won't clear it, so say so and let staff move on.
 DAILY_CAP = "Gemini's reads for today are used up. Pick the reason yourself, or try again tomorrow."
+EXTERNAL_AI_DISABLED = "External AI is disabled. Record the decision or call notes by hand."
 
 
 class LetterReading(BaseModel):
@@ -52,6 +54,11 @@ class LetterReading(BaseModel):
 
 class LetterError(Exception):
     """The letter couldn't be read; the message is fit to show staff."""
+
+
+def require_external_ai() -> None:
+    if os.environ.get("OPHI_ALLOW_EXTERNAL_AI", "").strip().lower() not in ("1", "true", "yes", "on"):
+        raise LetterError(EXTERNAL_AI_DISABLED)
 
 
 Part = tuple[bytes, str] | str  # an uploaded file as (bytes, media type), or prompt text
@@ -116,6 +123,7 @@ def _call(contents, config):
 
 
 def gemini_reader(parts: list[Part]) -> LetterReading:
+    require_external_ai()
     import httpx
     from google.genai import errors, types
 

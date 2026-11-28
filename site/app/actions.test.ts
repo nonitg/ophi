@@ -25,6 +25,7 @@ import { subscribe } from "./actions";
 
 function form(fields: Record<string, string>) {
   const f = new FormData();
+  f.set("marketing", "yes");
   for (const [k, v] of Object.entries(fields)) f.set(k, v);
   return f;
 }
@@ -61,8 +62,8 @@ describe("subscribe", () => {
   it("sends the welcome note to a new signup, keyed so a double submit sends once", async () => {
     create.mockResolvedValue({ data: { id: "c_3" }, error: null });
     await subscribe({ status: "idle" }, form({ email: "desk@clinic.ca" }));
-    expect(send).toHaveBeenCalledTimes(1);
-    const [email, options] = send.mock.calls[0];
+    expect(send).toHaveBeenCalledTimes(2);
+    const [email, options] = send.mock.calls[1];
     expect(email).toMatchObject({ to: "desk@clinic.ca", replyTo: "hello@ophi.app" });
     expect(options.idempotencyKey).toMatch(/^welcome\/[0-9a-f]{64}$/);
   });
@@ -72,7 +73,7 @@ describe("subscribe", () => {
     create.mockResolvedValue({ data: null, error: { message: "Contact already exists" } });
     const state = await subscribe({ status: "idle" }, form({ email: "desk@clinic.ca" }));
     expect(state).toEqual({ status: "ok" });
-    expect(send).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it("sends nothing when the lookup fails for any reason but not found", async () => {
@@ -80,16 +81,48 @@ describe("subscribe", () => {
     create.mockResolvedValue({ data: { id: "c_6" }, error: null });
     const state = await subscribe({ status: "idle" }, form({ email: "desk@clinic.ca" }));
     expect(state).toEqual({ status: "ok" });
-    expect(send).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it("puts someone who unsubscribed back on the list and welcomes them", async () => {
+  it("does not reactivate an unsubscribed address", async () => {
     get.mockResolvedValue({ data: { id: "c_5", email: "desk@clinic.ca", unsubscribed: true }, error: null });
     const state = await subscribe({ status: "idle" }, form({ email: "desk@clinic.ca" }));
     expect(state).toEqual({ status: "ok" });
-    expect(update).toHaveBeenCalledWith({ email: "desk@clinic.ca", unsubscribed: false });
+    expect(update).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts an access request without subscribing or sending marketing", async () => {
+    const f = form({ email: "desk@clinic.ca" });
+    f.delete("marketing");
+    expect(await subscribe({ status: "idle" }, f)).toEqual({ status: "ok" });
+    expect(create).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0][0].text).toContain("Marketing opt-in: no");
+  });
+
+  it("records versioned consent before creating a marketing contact", async () => {
+    create.mockResolvedValue({ data: { id: "c_1" }, error: null });
+    await subscribe({ status: "idle" }, form({ email: "desk@clinic.ca" }));
+    expect(send.mock.calls[0][0].text).toContain("website-marketing-v1");
+    expect(send.mock.invocationCallOrder[0]).toBeLessThan(create.mock.invocationCallOrder[0]);
+  });
+
+  it("does not subscribe if the consent record fails", async () => {
+    send.mockResolvedValue({ error: { message: "failed" } });
+    expect((await subscribe({ status: "idle" }, form({ email: "desk@clinic.ca" }))).status).toBe("error");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("does not log provider error details", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    create.mockResolvedValue({ error: { message: "failed for desk@clinic.ca" } });
+    await subscribe({ status: "idle" }, form({ email: "desk@clinic.ca" }));
+    expect(log).toHaveBeenCalledWith("[subscribe] resend error");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("desk@clinic.ca");
+    log.mockRestore();
   });
 
   it("gives a bot the success screen without calling Resend", async () => {

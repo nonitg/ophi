@@ -113,12 +113,13 @@ def clinic_denial_rate(conn: psycopg.Connection, clinic_id: str, as_of: date, mi
 class Cached:
     """All past requests held in memory for a few minutes, so opening a case doesn't query Supabase each time."""
 
-    def __init__(self, connect, ttl_s: float = 300):
+    def __init__(self, connect, ttl_s: float = 300, clinic_id: str | None = None):
         self._connect, self._ttl, self._at, self._rows = connect, ttl_s, 0.0, None
+        self._clinic_id = clinic_id
 
     def rows(self) -> list[dict]:
         if self._rows is None or time.monotonic() - self._at > self._ttl:
             with self._connect() as conn:
-                self._rows = requests(conn)
+                self._rows = requests(conn, self._clinic_id)
             self._at = time.monotonic()
         return self._rows

@@ -3,7 +3,6 @@ import { DM_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./xray.css";
-import { Analytics } from "@vercel/analytics/next";
 import { copy } from "@/lib/copy";
 
 const sans = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -60,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-CA" className={`${sans.variable} ${newsreader.variable} ${newsreaderItalic.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
-      <body>{children}<Analytics /></body>
+      <body>{children}</body>
     </html>
   );
 }

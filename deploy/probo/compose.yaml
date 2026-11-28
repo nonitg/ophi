@@ -1,0 +1,93 @@
+# Adapted from getprobo/probo compose.prod.yaml, MIT; see LICENSE.upstream.
+name: ophi-probo-local
+services:
+  probo:
+    # probod/v0.360.0, registry v0.360.0 index digest, resolved 2026-11-28.
+    image: "artifact.probo.inc/probo/probo@sha256:c9ca9939a92971e99c8240279475f4c338e9a58cc692f405f81d84f044263ff3"
+    environment:
+      PROBOD_ENCRYPTION_KEY: ${PROBOD_ENCRYPTION_KEY:?}
+      PROBOD_AUTH_COOKIE_SECRET: ${PROBOD_AUTH_COOKIE_SECRET:?}
+      PROBOD_AUTH_PASSWORD_PEPPER: ${PROBOD_AUTH_PASSWORD_PEPPER:?}
+      PROBOD_TRUST_AUTH_TOKEN_SECRET: ${PROBOD_TRUST_AUTH_TOKEN_SECRET:?}
+      PROBOD_OAUTH2_SERVER_SIGNING_KEY: ${PROBOD_OAUTH2_SERVER_SIGNING_KEY:?}
+      PROBOD_BASE_URL: "http://localhost:18080"
+      PROBOD_API_ADDR: "0.0.0.0:8080"
+      PROBOD_API_CORS_ALLOWED_ORIGINS: "http://localhost:18080"
+      PROBOD_AUTH_COOKIE_SECURE: "false"
+      PROBOD_TRUST_CENTER_TLS_MODE: "external"
+      PROBOD_TRUST_CENTER_HTTP_ADDR: "127.0.0.1:10080"
+      PROBOD_PG_ADDR: "postgres:5432"
+      PROBOD_PG_USERNAME: "postgres"
+      PROBOD_PG_PASSWORD: ${LOCAL_DB_PASSWORD:?}
+      PROBOD_PG_DATABASE: "probod"
+      PROBOD_PG_POOL_SIZE: "20"
+      PROBOD_AWS_REGION: "us-east-1"
+      PROBOD_AWS_BUCKET: "probod"
+      PROBOD_AWS_ACCESS_KEY_ID: "probod"
+      PROBOD_AWS_SECRET_ACCESS_KEY: ${LOCAL_S3_PASSWORD:?}
+      PROBOD_AWS_ENDPOINT: "http://seaweedfs:8333"
+      PROBOD_AWS_USE_PATH_STYLE: "true"
+      PROBOD_METRICS_ADDR: "localhost:8081"
+      PROBOD_TRACING_ADDR: ""
+      # This release requires an agent provider at startup. Fail closed locally.
+      PROBOD_OPENAI_API_KEY: "local-disabled-not-a-credential"
+      PROBOD_OPENAI_BASE_URL: "https://127.0.0.1:9"
+      PROBOD_SMTP_ADDR: "mailpit:1025"
+      PROBOD_SMTP_TLS_REQUIRED: "false"
+      PROBOD_MAILER_SENDER_NAME: "Probo local"
+      PROBOD_MAILER_SENDER_EMAIL: "probo@example.invalid"
+      PROBOD_CHROME_DP_ADDR: "chrome:9222"
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - probo-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+      chrome:
+        condition: service_started
+      mailpit:
+        condition: service_started
+    networks: [isolated]
+  postgres:
+    image: "postgres@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6"
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=40"]
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?}
+      POSTGRES_DB: "probod"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d probod"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [isolated]
+  seaweedfs:
+    image: "chrislusf/seaweedfs@sha256:cea8339d21dad1b200adce581dd7434d254b8f5975f142c3b4c930ba78647eef"
+    command: ["server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-s3.port=8333", "-volume.max=100", "-master.volumeSizeLimitMB=1024", "-dir=/data"]
+    volumes:
+      - ./.local/s3.json:/etc/seaweedfs/s3.json:ro
+      - seaweedfs-data:/data
+    networks: [isolated]
+  chrome:
+    image: "chromedp/headless-shell@sha256:b24482ae166e2c67135f5a8ba9575c257efdd8e2fd6b2e931f9d88ede3d72f3b"
+    command: ["--headless", "--disable-gpu", "--disable-dev-shm-usage", "--hide-scrollbars", "--mute-audio", "--no-default-browser-check", "--no-first-run", "--disable-background-networking", "--disable-background-timer-throttling", "--disable-extensions"]
+    networks: [isolated]
+  mailpit:
+    image: "axllent/mailpit@sha256:0b5c5f7ffd3c93474baa7fd3869c1462e5a3d03256ed0933dfc0e7d81d794036"
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports:
+      - "127.0.0.1:18081:8025"
+    networks: [isolated]
+volumes:
+  probo-data:
+  postgres-data:
+  seaweedfs-data:
+networks:
+  isolated:
+    internal: true

@@ -20,12 +20,16 @@
       <a href="{{ BASE }}/results" {% if path.startswith('/results') %}aria-current="page"{% endif %}>Results</a>
       <a href="{{ BASE }}/settings" {% if path.startswith('/settings') or path == '/outcomes' %}aria-current="page"{% endif %}>Settings</a>
     </nav>
+    {% if signed_in %}
+    <div class="me"><span class="me-k">Signed in</span> {{ actor.name }}</div>
+    {% else %}
     <form class="me" method="post" action="{{ BASE }}/actor" aria-label="View as">
       <span class="me-k">View as</span>
       {% for key, a in ACTORS.items() %}
       <button type="submit" name="actor" value="{{ key }}" aria-pressed="{{ 'true' if a.key == actor.key else 'false' }}"><span class="mono-mark" aria-hidden="true">{{ initials(a.name) }}</span>{{ a.name }}</button>
       {% endfor %}
     </form>
+    {% endif %}
   </div>
 </header>
 <main class="page" id="main">

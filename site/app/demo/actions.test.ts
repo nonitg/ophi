@@ -31,15 +31,15 @@ describe("leaveDetails", () => {
     process.env.RESEND_API_KEY = "re_test_key";
   });
 
-  it("joins the waitlist and tells the team the name and number", async () => {
+  it("sends the request and optional details without subscribing", async () => {
     const state = await leaveDetails({ status: "idle" }, form({ email: "owner@clinic.ca", name: "Dana Lee", phone: "604 555 0100" }));
     expect(state).toEqual({ status: "ok" });
-    expect(create).toHaveBeenCalledWith({ email: "owner@clinic.ca", unsubscribed: false, properties: undefined });
+    expect(create).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: "hello@ophi.app", text: "Email: owner@clinic.ca\nName: Dana Lee\nPhone: 604 555 0100" })));
   });
 
   it("sends the team nothing for an email alone", async () => {
     await leaveDetails({ status: "idle" }, form({ email: "owner@clinic.ca" }));
-    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1)); // the welcome note only
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
   });
 });

@@ -110,6 +110,7 @@ def _reader_raising(*errs):
 def test_a_short_throttle_is_waited_out(monkeypatch):
     """A burst throttle clears in a second or two: the read should wait rather than send staff to the picker."""
     slept = []
+    monkeypatch.setenv("OPHI_ALLOW_EXTERNAL_AI", "1")
     monkeypatch.setattr(letters.time, "sleep", slept.append)
     throttle = _quota_error("GenerateRequestsPerMinutePerProjectPerModel-FreeTier", "2s")
     monkeypatch.setattr(letters, "_gemini_client", _reader_raising(throttle, throttle))
@@ -118,6 +119,7 @@ def test_a_short_throttle_is_waited_out(monkeypatch):
 
 
 def test_daily_cap_tells_staff_to_pick_the_reason_themselves(monkeypatch):
+    monkeypatch.setenv("OPHI_ALLOW_EXTERNAL_AI", "1")
     monkeypatch.setattr(letters.time, "sleep", lambda s: None)
     err = _quota_error("GenerateRequestsPerDayPerProjectPerModel-FreeTier", "48s")
     assert letters._daily_cap(err) and letters._retry_after(err) is None
