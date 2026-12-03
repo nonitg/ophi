@@ -25,8 +25,6 @@ const paths = {
   // A clipboard: forms a patient fills in.
   forms: <><rect x="4.5" y="4" width="11" height="13" rx="2.5" /><path d="M8 2.8h4v2.6H8zM7.5 10h5M7.5 13h3" /></>,
   lock: <><rect x="5" y="9" width="10" height="7.5" rx="2" /><path d="M7.2 9V6.8a2.8 2.8 0 0 1 5.6 0V9" /></>,
-  // The privacy page's standards.
-  shield: <><path d="M10 2.8 4.5 5v4.4c0 3.5 2.3 6.3 5.5 7.8 3.2-1.5 5.5-4.3 5.5-7.8V5z" /><path d="m7.5 10 1.8 1.8 3.2-3.4" /></>,
   // An original maple leaf, not the flag's eleven-point one. Filled, so it still reads at text size.
   leaf: <><path d="M10 1.4 11.3 4.6 13 3.8 12.6 8 15.2 6.3 15.6 7.7 18.4 7.2 17.2 9.6 18 10.4 14.4 12.7 14.9 14.3 10.7 13.4 9.3 13.4 5.1 14.3 5.6 12.7 2 10.4 2.8 9.6 1.6 7.2 4.4 7.7 4.8 6.3 7.4 8 7 3.8 8.7 4.6Z" fill="currentColor" strokeWidth=".9" /><path d="M10 13.4v5" /></>,
 };
