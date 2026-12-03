@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 import { CopyEmail } from "@/components/copy-email";
 import { Icon, type IconName } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
-import { primaryPill } from "@/components/pill";
+import { jumpArrow, jumpDisc, jumpPill, primaryPill } from "@/components/pill";
+import { PolicyContents } from "@/components/policy-contents";
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
-import { body, caption, display, frame, heading, lede, section, title, well } from "@/components/type";
+import { body, caption, card, display, frame, heading, lede, section, title, well } from "@/components/type";
 import { copy } from "@/lib/copy";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ const UPDATED = "December 3, 2026";
 const mail = copy.contactEmail;
 const link = "text-ink underline decoration-pill-line underline-offset-4 hover:decoration-ink";
 
-// The laws and guidance Ophi is built around, shown as a quiet strip like a row of customer logos.
+// The laws and guidance Ophi is built around.
 const standards = [
   { name: "PHIPA", note: "Ontario’s health privacy law" },
   { name: "PIPEDA", note: "Canada’s privacy law for businesses" },
@@ -157,49 +158,51 @@ export default function Privacy() {
       </header>
 
       <main id="main" className="flex-1">
-        {/* The opening is centred: the promise, then the laws it rests on, set like a row of customer logos. */}
-        <section className={`${frame} pt-[clamp(48px,7vw,112px)] phone:pt-10`} aria-labelledby="privacy-title">
-          <div className="mx-auto grid max-w-[820px] justify-items-center text-center motion-safe:animate-[arrive_.8s_var(--ease-out)_both]">
-            <p className="flex items-center gap-2 text-[15px] text-muted"><Icon name="shield" className="size-[18px] text-orange" />Privacy at Ophi</p>
-            <h1 id="privacy-title" className={`${display} mt-5`}>Patient trust, built&nbsp;in.</h1>
-            <p className={`${lede} mt-7 max-w-[30em]`}>Ophi answers your clinic’s phone and handles patient details every day. Here is how we keep them safe.</p>
-          </div>
-          <div className="mt-[clamp(48px,5vw,72px)] border-y border-line py-9 motion-safe:animate-[arrive_.8s_.12s_var(--ease-out)_both]">
-            <h2 className={`${caption} text-center font-sans`}>Ophi is built around</h2>
-            <ul className="mt-6 flex flex-wrap items-start justify-center gap-x-[clamp(32px,6vw,96px)] gap-y-8 phone:grid phone:grid-cols-2 phone:gap-x-4 phone:gap-y-7">
-              {standards.map(({ name, note }) => (
-                <li key={name} className="grid justify-items-center gap-1.5 text-center">
-                  <span className="flex items-center gap-2 font-serif text-[length:clamp(30px,3vw,42px)] leading-none tracking-[-.03em] text-ink/80">{name === "Canada" && <Icon name="leaf" className="size-7 text-orange" />}{name}</span>
-                  <span className="max-w-[180px] text-[14px] leading-[1.4] text-muted">{note}</span>
-                </li>
-              ))}
-            </ul>
+        {/* Opening: the promise beside the laws it rests on, so the first screen says both. */}
+        <section className={`${frame} pt-[clamp(56px,7vw,112px)] phone:pt-10`} aria-labelledby="privacy-title">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,440px)] items-center gap-x-[clamp(48px,7vw,112px)] gap-y-12 tablet:grid-cols-1">
+            <div className="motion-safe:animate-[arrive_.8s_var(--ease-out)_both]">
+              <h1 id="privacy-title" className={display}>Patient trust, built&nbsp;in.</h1>
+              <p className={`${lede} mt-7 max-w-[30em]`}>Ophi answers your clinic’s phone and handles patient details every day. Here is how we keep them safe.</p>
+              <a href="#policy" className={`${jumpPill} mt-10 phone:mt-8`}><span className={jumpDisc}><Icon name="down" className={jumpArrow} /></span>Read the full policy</a>
+            </div>
+            <figure className={`${card} p-8 motion-safe:animate-[arrive_.8s_.12s_var(--ease-out)_both] phone:p-6`} aria-labelledby="standards-title">
+              <figcaption id="standards-title" className="flex items-center gap-2.5 text-[15px] text-muted"><Icon name="shield" className="size-[18px]" />Ophi is built around</figcaption>
+              <ul className="mt-5">
+                {standards.map(({ name, note }) => (
+                  <li key={name} className="flex items-center justify-between gap-6 border-t border-line py-4 last:pb-0 narrow:grid narrow:gap-1.5">
+                    <span className="flex items-center gap-2 font-serif text-[26px] leading-none tracking-[-.02em] text-ink">{name === "Canada" && <Icon name="leaf" className="size-5 text-orange" />}{name}</span>
+                    <span className="text-right text-[15px] leading-[1.4] text-ink-soft narrow:text-left">{note}</span>
+                  </li>
+                ))}
+              </ul>
+            </figure>
           </div>
         </section>
 
         <section className={`${frame} ${section}`} aria-labelledby="promises-title">
           <SectionHead id="promises-title" title="Six promises to every caller." lede="The same rules hold on every call, at every clinic, at any hour." />
-          <ul className="mt-14 grid grid-cols-3 gap-x-[clamp(32px,4vw,64px)] gap-y-12 tablet:grid-cols-2 phone:mt-10 phone:gap-y-9 narrow:grid-cols-1">
+          <ul data-reveal className={`${card} mt-14 grid grid-cols-3 gap-x-[clamp(32px,4vw,56px)] gap-y-12 p-[clamp(32px,4vw,56px)] tablet:grid-cols-2 phone:mt-10 phone:gap-y-9 phone:p-6 narrow:grid-cols-1`}>
             {promises.map(({ icon, name, text }) => (
-              <li key={name} data-reveal className="border-t border-line pt-7 phone:pt-6">
-                <Icon name={icon} className="size-6 text-orange" />
+              <li key={name}>
+                <span className="grid size-11 place-items-center rounded-full bg-sage text-sage-deep"><Icon name={icon} className="size-5" /></span>
                 <h3 className={`${title} mt-5`}>{name}</h3>
-                <p className={`${body} mt-3 text-ink-soft`}>{text}</p>
+                <p className={`${body} mt-2.5 text-ink-soft`}>{text}</p>
               </li>
             ))}
           </ul>
         </section>
 
         <section className={`${frame} ${section}`} aria-labelledby="clinic-title">
-          <div data-reveal className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-[clamp(40px,6vw,96px)] gap-y-10 tablet:grid-cols-1">
+          <div data-reveal className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-[clamp(40px,6vw,96px)] gap-y-10 tablet:grid-cols-1">
             <div>
               <h2 id="clinic-title" className={heading}>Your clinic stays in charge.</h2>
               <p className={`${lede} mt-6`}>Your clinic owns its patients’ information. Ophi works only on your instructions and only for your clinic, and your information is never mixed with another clinic’s.</p>
               <p className={`${body} mt-5 text-ink-soft`}>Stopping is just as simple: point your phone line back and disconnect Ophi from your records.</p>
             </div>
-            <ul className="border-t border-line">
+            <ul className={`${well} px-7 py-2 phone:px-5`}>
               {clinic.map((line) => (
-                <li key={line} className={`${body} flex items-start gap-4 border-b border-line py-5 text-ink`}>
+                <li key={line} className={`${body} flex items-start gap-4 border-b border-ink/10 py-5 text-ink last:border-0`}>
                   <span className="mt-[2px] grid size-[22px] flex-none place-items-center rounded-full bg-ink text-paper"><Icon name="check" className="size-3.5" /></span>
                   {line}
                 </li>
@@ -208,23 +211,25 @@ export default function Privacy() {
           </div>
         </section>
 
-        <section className={`${frame} ${section}`} aria-labelledby="policy-title">
+        <section id="policy" className={`${frame} ${section} scroll-mt-[60px]`} aria-labelledby="policy-title">
           <SectionHead id="policy-title" title="Our privacy policy." lede="The full picture, in plain words: what we handle, why, who sees it and how long we keep it." />
           <p className={`${caption} mt-4`}>Last updated {UPDATED}</p>
-          <div className="mt-14 grid grid-cols-[240px_minmax(0,1fr)] gap-x-[clamp(40px,6vw,96px)] tablet:grid-cols-1 phone:mt-10">
-            {/* Contents stay in view beside the policy on wide screens; narrower screens read straight through. */}
-            <nav aria-label="Policy sections" className="tablet:hidden">
-              <ol className="sticky top-[108px] grid gap-1">
-                {policy.map(({ id, name }, i) => (
-                  <li key={id}><a href={`#${id}`} className="flex gap-3 rounded-full px-3 py-2 text-[15px] text-ink-soft transition-[background] hover:bg-ink/5 hover:text-ink"><span className="w-5 text-muted">{i + 1}</span>{name}</a></li>
-                ))}
-              </ol>
-            </nav>
-            <div data-reveal className="max-w-[760px] border-t border-line">
+          <div className="mt-14 grid grid-cols-[260px_minmax(0,1fr)] items-start gap-x-[clamp(32px,5vw,80px)] tablet:grid-cols-1 phone:mt-10">
+            {/* Wide screens keep the contents in view and mark the section being read; narrower screens fold them away. */}
+            <nav aria-label="Policy sections" className="sticky top-[100px] tablet:hidden"><PolicyContents sections={policy} /></nav>
+            <div data-reveal className={`${card} max-w-[840px] px-[clamp(32px,4vw,56px)] py-4 phone:px-6 phone:py-2`}>
+              <details className="group/toc hidden border-b border-line py-5 tablet:block">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 text-[17px] text-ink [&::-webkit-details-marker]:hidden">Contents<Icon name="chevron" className="size-5 text-muted transition-transform group-open/toc:rotate-180" /></summary>
+                <ol className="mt-3 grid gap-1">
+                  {policy.map(({ id, name }, i) => (
+                    <li key={id}><a href={`#${id}`} className="flex min-h-10 items-center gap-3 text-[16px] text-ink-soft hover:text-ink"><span className="w-5 text-muted tabular-nums">{i + 1}</span>{name}</a></li>
+                  ))}
+                </ol>
+              </details>
               {policy.map(({ id, name, content }, i) => (
-                <article key={id} id={id} className="scroll-mt-[100px] border-b border-line py-9 phone:py-7">
-                  <h3 className={title}><span className="mr-3 text-muted">{i + 1}.</span>{name}</h3>
-                  <div className={`${body} mt-4 grid gap-3.5 text-ink-soft [&_li]:relative [&_li]:pl-6 [&_li]:before:absolute [&_li]:before:top-[.68em] [&_li]:before:left-1 [&_li]:before:size-1.5 [&_li]:before:rounded-full [&_li]:before:bg-orange [&_strong]:font-medium [&_strong]:text-ink [&_ul]:grid [&_ul]:gap-2.5`}>{content}</div>
+                <article key={id} id={id} className="scroll-mt-[100px] border-b border-line py-9 last:border-0 phone:py-7">
+                  <h3 className={title}><span className="mr-3 text-muted tabular-nums">{i + 1}.</span>{name}</h3>
+                  <div className={`${body} mt-4 grid max-w-[68ch] gap-3.5 text-ink-soft [&_li]:relative [&_li]:pl-6 [&_li]:before:absolute [&_li]:before:top-[.68em] [&_li]:before:left-1 [&_li]:before:size-1.5 [&_li]:before:rounded-full [&_li]:before:bg-orange [&_strong]:font-medium [&_strong]:text-ink [&_ul]:grid [&_ul]:gap-2.5`}>{content}</div>
                 </article>
               ))}
             </div>

@@ -13,7 +13,7 @@ import { FrontDesk } from "@/components/front-desk";
 import { SectionHead } from "@/components/section-head";
 import { Reveal } from "@/components/reveal";
 import { SiteMenu } from "@/components/site-menu";
-import { primaryPill } from "@/components/pill";
+import { jumpArrow, jumpDisc, jumpPill, primaryPill } from "@/components/pill";
 import { display, frame, heading, lede, section } from "@/components/type";
 import { copy } from "@/lib/copy";
 
@@ -55,8 +55,8 @@ export default function Page() {
             <div className="mt-10 flex flex-wrap gap-3 motion-safe:animate-[arrive_.8s_.18s_var(--ease-out)_both] phone:mt-8 narrow:flex-col">
               <a className={`group/join ${primaryPill({ size: "lead" })} gap-4 narrow:h-13 narrow:justify-center narrow:gap-3 narrow:text-[16px]`} href="#join">{copy.cta}<Icon name="arrow" className="size-5 transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none group-hover/join:translate-x-0.5 group-hover/join:-translate-y-0.5" /></a>
               {/* A second way in for the skimmer: straight to How, which plays as it comes into view. */}
-              <a href="#how" className="group/how inline-flex h-12 items-center gap-3 rounded-full border border-ink/20 py-1.5 pr-5 pl-1.5 text-[15px] text-ink [transition:background_.2s,border-color_.2s,scale_.16s_var(--ease-out)] hover:border-ink/40 hover:bg-ink/5 active:scale-[.97] narrow:h-13 narrow:justify-center narrow:pr-6 narrow:text-[16px]">
-                <span className="grid size-9 place-items-center rounded-full bg-ink text-paper"><Icon name="down" className="size-4 transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none group-hover/how:translate-y-0.5" /></span>
+              <a href="#how" className={`${jumpPill} narrow:h-13 narrow:justify-center narrow:pr-6 narrow:text-[16px]`}>
+                <span className={jumpDisc}><Icon name="down" className={jumpArrow} /></span>
                 {copy.hero.seeHow}
               </a>
             </div>

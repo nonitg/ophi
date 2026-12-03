@@ -32,6 +32,11 @@ export const pillTag = cva(
 
 export const pillIcon = "size-4 transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none";
 
+// A jump further down the page: outlined, led by a dark disc holding a down arrow.
+export const jumpPill = "group/jump inline-flex h-12 items-center gap-3 rounded-full border border-ink/20 py-1.5 pr-5 pl-1.5 text-[15px] text-ink [transition:background_.2s,border-color_.2s,scale_.16s_var(--ease-out)] hover:border-ink/40 hover:bg-ink/5 active:scale-[.97]";
+export const jumpDisc = "grid size-9 place-items-center rounded-full bg-ink text-paper";
+export const jumpArrow = "size-4 transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none group-hover/jump:translate-y-0.5";
+
 // The one orange action: asking for access. "form" sits inside the email field (call sites add their own spacing
 // for tight widths); "lead" stands alone under the headline, level with the pill beside it.
 export const primaryPill = cva(
