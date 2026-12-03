@@ -39,11 +39,9 @@ const promises: { icon: IconName; name: string; text: string }[] = [
 ];
 
 const clinic = [
-  "Your patient records stay in your own system",
-  "Every change waits for your team’s approval",
   "Each team member signs in with their own login",
   "Every connection to Ophi is encrypted",
-  "If anything goes wrong, you hear from us within 72 hours",
+  "If anything goes wrong, you hear from us within 72\u00a0hours",
 ];
 
 // The full policy, in plain words. Each entry is one numbered section with its own anchor.
