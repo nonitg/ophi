@@ -7,7 +7,6 @@ import { JsonLd } from "@/components/json-ld";
 import { primaryPill } from "@/components/pill";
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
-import { Thread, type ThreadStep } from "@/components/thread";
 import { body, caption, card, display, frame, lede, section, title, well } from "@/components/type";
 import { copy } from "@/lib/copy";
 
@@ -21,20 +20,12 @@ const UPDATED = "December 3, 2026";
 const mail = copy.contactEmail;
 const link = "text-ink underline decoration-pill-line underline-offset-4 hover:decoration-ink";
 
-// The laws Ophi is built around. Our own standard, not a certification: the line under them says so.
+// The laws Ophi is built around.
 const standards: { name: string; note: string; icon: IconName }[] = [
   { name: "Built for PHIPA", note: "Ontario’s health privacy law", icon: "shield" },
   { name: "Built for PIPEDA", note: "Canada’s privacy law for businesses", icon: "shield" },
   { name: "Dental AI guidance", note: "Follows Ontario’s rules for AI in dentistry", icon: "shield" },
   { name: "Built in Canada", note: "Made for Canadian clinics", icon: "leaf" },
-];
-
-// One call, start to finish: where each safeguard sits.
-const call: ThreadStep[] = [
-  { label: "Ophi says it’s an AI assistant", note: "First words", state: "done" },
-  { label: "Caller’s identity checked", note: "Before any detail", state: "done" },
-  { label: "Request waits for your team", note: "Your call", state: "waiting", next: true },
-  { label: "Saved to your records", note: "Only once approved", state: "planned" },
 ];
 
 const promises: { icon: IconName; name: string; text: string }[] = [
@@ -166,16 +157,12 @@ export default function Privacy() {
       </header>
 
       <main id="main" className="flex-1">
-        <section className={`${frame} grid grid-cols-[minmax(0,1fr)_minmax(0,500px)] items-center gap-x-[clamp(32px,5vw,80px)] gap-y-12 pt-[clamp(40px,6vw,96px)] tablet:grid-cols-1 phone:pt-8`} aria-labelledby="privacy-title">
+        <section className={`${frame} pt-[clamp(40px,6vw,96px)] phone:pt-8`} aria-labelledby="privacy-title">
           <div className="motion-safe:animate-[arrive_.8s_var(--ease-out)_both]">
             <p className="flex items-center gap-2 text-[15px] text-muted"><Icon name="shield" className="size-[18px] text-orange" />Privacy at Ophi</p>
             <h1 id="privacy-title" className={`${display} mt-5`}>Patient trust, built&nbsp;in.</h1>
             <p className={`${lede} mt-7 max-w-[32em]`}>Ophi answers your clinic’s phone and handles patient details every day. Here is how we keep them safe.</p>
             <p className={`${caption} mt-6`}>Updated {UPDATED}</p>
-          </div>
-          <div className={`${card} p-8 motion-safe:animate-[arrive_.8s_.12s_var(--ease-out)_both] phone:p-6`}>
-            <p className={title}>Every call, the same safeguards</p>
-            <Thread steps={call} className="mt-7" />
           </div>
         </section>
 
@@ -192,7 +179,6 @@ export default function Privacy() {
               </li>
             ))}
           </ul>
-          <p className={`${caption} mt-4`}>Our own standard, built into how Ophi works. Not a third-party certification.</p>
         </section>
 
         <section className={`${frame} ${section}`} aria-labelledby="promises-title">
